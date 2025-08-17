@@ -1,0 +1,349 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Dashboard - Chat Application</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(120deg, #e0eafc 0%, #cfdef3 100%);            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .dashboard-container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.1);
+            overflow: hidden;
+        }
+
+        .header {
+            background:  #764ba2;
+            color: white;
+            padding: 30px;
+            text-align: center;
+        }
+
+        .header h1 {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+            padding: 30px;
+        }
+
+        .stat-card {
+            background: #f093fb ;
+            color: white;
+            padding: 25px;
+            border-radius: 15px;
+            text-align: center;
+            box-shadow: 0 8px 25px rgba(0,0,0,0.15);
+            transition: transform 0.3s ease;
+        }
+
+        .stat-card:hover {
+            transform: translateY(-5px);
+        }
+
+        .stat-card h3 {
+            font-size: 1.2em;
+            margin-bottom: 10px;
+        }
+
+        .stat-card .number {
+            font-size: 2.5em;
+            font-weight: bold;
+            margin-bottom: 5px;
+        }
+
+        .stat-card.users {
+            background:  #00f2fe;
+        }
+
+        .stat-card.messages {
+            background: #fee140 
+        }
+
+        .stat-card.rooms {
+            background:  #fa709a;
+        }
+
+        .section {
+            margin: 30px;
+            background: #f8f9fa;
+            border-radius: 15px;
+            padding: 25px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.08);
+        }
+
+        .section h2 {
+            color: #333;
+            margin-bottom: 20px;
+            font-size: 1.5em;
+            border-bottom: 2px solid #667eea;
+            padding-bottom: 10px;
+        }
+
+        .user-list {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 15px;
+        }
+
+        .user-item {
+            background: white;
+            padding: 15px;
+            border-radius: 10px;
+            border-left: 4px solid #667eea;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            transition: transform 0.3s ease;
+        }
+
+        .user-item:hover {
+            transform: translateX(5px);
+        }
+
+        .user-item h4 {
+            color: #333;
+            margin-bottom: 5px;
+        }
+
+        .user-item p {
+            color: #666;
+            font-size: 0.9em;
+        }
+
+        .chart-container {
+            background: white;
+            padding: 20px;
+            border-radius: 10px;
+            margin-top: 20px;
+        }
+
+        .daily-chart {
+            display: flex;
+            align-items: end;
+            gap: 5px;
+            height: 200px;
+            padding: 20px;
+            background: #f8f9fa;
+            border-radius: 10px;
+        }
+
+        .chart-bar {
+            background:  #667eea;
+            border-radius: 3px;
+            min-width: 30px;
+            display: flex;
+            align-items: end;
+            justify-content: center;
+            color: white;
+            font-size: 0.8em;
+            padding: 5px;
+        }
+
+        .nav-button {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 10px 20px;
+            border: none;
+            border-radius: 25px;
+            text-decoration: none;
+            display: inline-block;
+            margin: 10px;
+            transition: transform 0.3s ease;
+        }
+
+        .nav-button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+        }
+
+        .time-filter {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+
+        .filter-btn {
+            background: #e9ecef;
+            border: 1px solid #dee2e6;
+            padding: 8px 16px;
+            border-radius: 20px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .filter-btn.active {
+            background: #667eea;
+            color: white;
+        }
+
+        @media (max-width: 768px) {
+            .stats-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .user-list {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="dashboard-container">
+        <div class="header">
+            <h1> Admin Dashboard</h1>
+            
+            <p>Monitor your chat application's performance and user activity</p>
+          
+        </div>
+                            <a href="{% url 'logout' %}" class="nav-button" style="background: #fa709a; margin-left: 20px;">Logout</a>
+
+
+        <div class="stats-grid">
+
+            <div class="stat-card users">
+                
+    
+                <h3>Total Users</h3>
+                <div class="number">{{ total_users }}</div>
+                <p>Registered users</p>
+            </div>
+
+            <div class="stat-card users">
+                <h3>Active Users (24h)</h3>
+                <div class="number">{{ active_users_24h }}</div>
+                <p>Users who sent messages</p>
+            </div>
+
+            <div class="stat-card messages">
+                <h3>Total Messages</h3>
+                <div class="number">{{ total_messages }}</div>
+                <p>All time messages</p>
+            </div>
+
+            <div class="stat-card messages">
+                <h3>Messages (24h)</h3>
+                <div class="number">{{ messages_24h }}</div>
+                <p>Recent activity</p>
+            </div>
+
+            <div class="stat-card rooms">
+                <h3>Total Rooms</h3>
+                <div class="number">{{ total_rooms }}</div>
+                <p>Chat rooms created</p>
+            </div>
+
+            <div class="stat-card rooms">
+                <h3>New Rooms (7d)</h3>
+                <div class="number">{{ rooms_7d }}</div>
+                <p>This week</p>
+            </div>
+        </div>
+
+        <div class="section">
+            <h2> Activity Overview</h2>
+            <div class="time-filter">
+                <div class="filter-btn active">24 Hours</div>
+                <div class="filter-btn">7 Days</div>
+                <div class="filter-btn">30 Days</div>
+            </div>
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <h3>Active Users (7d)</h3>
+                    <div class="number">{{ active_users_7d }}</div>
+                </div>
+                <div class="stat-card">
+                    <h3>Messages (7d)</h3>
+                    <div class="number">{{ messages_7d }}</div>
+                </div>
+                <div class="stat-card">
+                    <h3>Active Users (30d)</h3>
+                    <div class="number">{{ active_users_30d }}</div>
+                </div>
+                <div class="stat-card">
+                    <h3>Messages (30d)</h3>
+                    <div class="number">{{ messages_30d }}</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="section">
+            <h2> Daily Message Activity (Last 7 Days)</h2>
+            <div class="chart-container">
+                <div class="daily-chart">
+                    {% for day in daily_messages %}
+                        {% if day.count > 0 %}
+                            <div class="chart-bar" style="height: {{ day.count|floatformat:0 }}%;">
+                                {{ day.count }}
+                            </div>
+                        {% else %}
+                            <div class="chart-bar" style="height: 5%;">
+                                {{ day.count }}
+                            </div>
+                        {% endif %}
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+
+        <div class="section">
+            <h2> Top Active Users</h2>
+            <div class="user-list">
+                {% for user in top_users %}
+                    <div class="user-item">
+                        <h4>{{ user.username }}</h4>
+                        <p>Messages: {{ user.message_count }}</p>
+                        <p>Joined: {{ user.date_joined|date:"M d, Y" }}</p>
+                        <a href="{% url 'admin-user-details' user.id %}" class="nav-button" style="margin: 0; padding: 5px 10px; font-size: 0.8em;">View Details</a>
+                    </div>
+                {% empty %}
+                    <p>No active users yet.</p>
+                {% endfor %}
+            </div>
+        </div>
+
+        <div class="section">
+            <h2> Recent Registrations</h2>
+            <div class="user-list">
+                {% for user in recent_users %}
+                    <div class="user-item">
+                        <h4>{{ user.username }}</h4>
+                        <p>Email: {{ user.email|default:"Not provided" }}</p>
+                        <p>Joined: {{ user.date_joined|date:"M d, Y H:i" }}</p>
+                        <a href="{% url 'admin-user-details' user.id %}" class="nav-button" style="margin: 0; padding: 5px 10px; font-size: 0.8em;">View Details</a>
+                    </div>
+                {% empty %}
+                    <p>No users registered yet.</p>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Simple interactivity for filter buttons
+        document.querySelectorAll('.filter-btn').forEach(btn => {
+            btn.addEventListener('click', function() {
+                document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+                this.classList.add('active');
+            });
+        });
+    </script>
+</body>
+</html>

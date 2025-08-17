@@ -1,0 +1,410 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Chat Room</title>
+    {% load static %}
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery/3.6.0/jquery.min.js"></script>
+</head>
+<body>
+    <div class="back-btn">
+        <button onclick="window.location.href='{% url 'chat-list' %}'" aria-label="Go to chat list">← Back</button>
+    </div>
+
+    <div class="chat-container">
+       <div class="chat-box">
+    <div class="chat-header">
+        <h2 style="margin: 0;">{{ other_user.username|title }}</h2>
+        <a href="{% url 'profile-view' other_user.username %}" class="profile-button" >View Profile</a>
+
+    </div>
+
+            <div class="chat-messages" id="chatContainer">
+                {% for i in messages %}
+                    {% if i.sender != user %}
+                        <div class="message-left">
+                            <p>{{ i.message }}<strong class="sender-name"> - {{ i.sender }}</strong></p>
+                        </div>
+                    {% else %}
+                        <div class="message-right">
+                            <p>{{ i.message }}</p>
+                        </div>
+                    {% endif %}
+                {% endfor %}
+            </div>
+
+            <form action="" method="POST" id="message-form">
+                {% csrf_token %}
+                <textarea name="message" id="msg" placeholder="Type your message..." required rows="1" aria-label="Message input"></textarea>
+                <button type="submit" id="send-button">Send</button>
+            </form>
+        </div>
+    </div>
+</body>
+
+<script>
+    function scrollToBottom() {
+        var chatContainer = document.getElementById("chatContainer");
+        chatContainer.scrollTop = chatContainer.scrollHeight;
+    }
+
+    // Call scrollToBottom on initial load
+    $(document).ready(function() {
+        scrollToBottom();
+    });
+
+    const websocketprotocol = window.location.protocol === "https:" ? "wss" : "ws";
+    const wsEndpoint = `${websocketprotocol}://${window.location.host}/ws/notifications/{{ room_name }}/`;
+    const socket = new WebSocket(wsEndpoint);
+
+    document.getElementById("message-form").addEventListener("submit", function(event) {
+        event.preventDefault();
+        const messageInput = document.getElementById("msg");
+        const message = messageInput.value.trim(); // Trim whitespace
+
+        if (message) { // Only send if message is not empty
+            socket.send(JSON.stringify({
+                "message": message,
+                "room_name": "{{ room_name }}",
+                "sender": "{{ request.user.username }}"
+            }));
+            messageInput.value = ''; // Clear input after sending
+            messageInput.style.height = 'auto'; // Reset textarea height
+        }
+    });
+
+    socket.addEventListener("message", (event) => {
+        const messageData = JSON.parse(event.data)['message'];
+        var sender = messageData['sender'];
+        var message = messageData['message'];
+
+        var messageDiv = document.querySelector('#chatContainer');
+        if (sender != "{{ user }}") {
+            messageDiv.innerHTML += `<div class="message-left"><p>${message}<strong class="sender-name"> - ${sender}</strong></p></div>`;
+        } else {
+            messageDiv.innerHTML += `<div class="message-right"><p>${message}</p></div>`;
+        }
+        scrollToBottom();
+    });
+
+    socket.onopen = () => console.log("WebSocket connected");
+    socket.onclose = () => console.log("WebSocket disconnected");
+    
+    function goBack() {
+        window.history.back(); // or use: window.location.href = "/rooms/";
+    }
+
+    // Auto-resize textarea
+    document.addEventListener('input', function (event) {
+        if (event.target.tagName.toLowerCase() === 'textarea') {
+            event.target.style.height = 'auto';
+            event.target.style.height = event.target.scrollHeight + 'px';
+        }
+    });
+
+</script>
+<style>
+*{
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: 'Segoe UI', sans-serif;
+    background-color: #d1f5a8; /* A pleasant, soft green */
+    display: flex;
+    flex-direction: column; /* Stack elements vertically */
+    justify-content: flex-start;
+    align-items: center;
+    padding: 20px; /* More symmetrical padding */
+    min-height: 100vh;
+    -webkit-font-smoothing: antialiased; /* Smoother fonts */
+    -moz-osx-font-smoothing: grayscale;
+}
+
+.back-btn {
+    width: 100%;
+    max-width: 600px;
+    margin-bottom: 20px; /* More space below back button */
+    display: flex;
+    justify-content: flex-start;
+}
+
+.back-btn button {
+    background-color: #f0f0f0; /* Lighter background */
+    color: #444; /* Darker text */
+    border: 1px solid #ccc; /* Subtle border */
+    padding: 10px 18px; /* Slightly more padding */
+    border-radius: 25px; /* Pill shape */
+    cursor: pointer;
+    font-size: 15px;
+    font-weight: 500;
+    transition: all 0.3s ease; /* Smooth transition for all properties */
+    display: flex;
+    align-items: center;
+    gap: 5px; /* Space between arrow and text */
+}
+
+.back-btn button:hover {
+    background-color: #e0e0e0;
+    box-shadow: 0 4px 10px rgba(0,0,0,0.1); /* Subtle shadow on hover */
+    transform: translateY(-2px); /* Slight lift */
+}
+
+.chat-container {
+    width: 90%;
+    max-width: 600px;
+    display: flex;
+    flex-direction: column; /* Ensure inner elements stack */
+}
+
+.chat-box {
+    background-color: #ffffff;
+    border-radius: 16px; /* Slightly larger border-radius */
+    box-shadow: 0 10px 30px rgba(0,0,0,0.15); /* More prominent shadow */
+    padding: 25px; /* More padding inside */
+    display: flex;
+    flex-direction: column;
+    min-height: 500px; /* Give it a minimum height */
+}
+
+.chat-box h2 {
+    text-align: center;
+    margin-bottom: 20px; /* More space below title */
+    color: #2f4858;
+    font-size: 26px; /* Slightly larger font */
+    font-weight: 600;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px; /* Space between emoji and text */
+}
+
+.chat-messages {
+ /* Allow messages to take available space */
+    overflow-y: auto;
+    background-color: #f9f9f9; /* Lighter background for messages */
+    padding: 15px;
+    border-radius: 12px; /* Slightly larger border-radius */
+    display: flex;
+    
+    height: 350px; /* Fixed height */
+    overflow-y: auto;
+    flex-direction: column;
+    margin-bottom: 15px; /* Space above input form */
+    box-shadow: inset 0 2px 5px rgba(0,0,0,0.05); /* Inner shadow for depth */
+}
+.chat-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 15px;
+}
+
+.profile-button {
+    background-color: #56ab2f;
+    color: white;
+    padding: 8px 14px;
+    border-radius: 20px;
+    font-size: 14px;
+    font-weight: 500;
+    text-decoration: none;
+    transition: background-color 0.3s ease;
+}
+
+.profile-button:hover {
+    background-color: #3b8d1e;
+}
+
+
+/* Custom Scrollbar for Webkit browsers */
+.chat-messages::-webkit-scrollbar {
+    width: 8px;
+}
+
+.chat-messages::-webkit-scrollbar-track {
+    background: #f1f1f1;
+    border-radius: 10px;
+}
+
+.chat-messages::-webkit-scrollbar-thumb {
+    background: #888;
+    border-radius: 10px;
+}
+
+.chat-messages::-webkit-scrollbar-thumb:hover {
+    background: #555;
+}
+
+
+.message-left, .message-right {
+    max-width: 80%; /* Allow messages to be a bit wider */
+    padding: 12px 18px; /* More comfortable padding */
+    margin-bottom: 12px; /* Consistent spacing */
+    border-radius: 18px; /* More rounded corners (pill-like) */
+    word-wrap: break-word;
+    font-size: 15px;
+    line-height: 1.4;
+    position: relative; /* For potential future additions like timestamps */
+    box-shadow: 0 3px 8px rgba(0,0,0,0.08); /* Soft shadow for messages */
+}
+
+.message-left {
+    background-color: #e2f0d9; /* Softer green/blue */
+    align-self: flex-start;
+    color: #333; /* Default text color */
+}
+
+.message-left .sender-name {
+    display: block; /* Place sender name on a new line */
+    font-size: 12px; /* Smaller font size for sender */
+    color: #555; /* Slightly muted color for sender name */
+    margin-top: 5px; /* Space between message and sender name */
+    font-weight: normal; /* Regular weight */
+}
+
+
+.message-right {
+    background-color: #c9e0ff; /* Softer blue */
+    align-self: flex-end;
+    color: #333; /* Default text color */
+}
+
+/* Add a subtle "tail" or arrow to messages - optional but common */
+.message-left::before, .message-right::before {
+    content: '';
+    position: absolute;
+    width: 0;
+    height: 0;
+    border: 8px solid transparent; /* Base for the arrow */
+}
+
+.message-left::before {
+    border-right-color: #e2f0d9;
+    border-left: 0;
+    left: -7px; /* Adjust based on border-radius */
+    top: 10px;
+}
+
+.message-right::before {
+    border-left-color: #c9e0ff;
+    border-right: 0;
+    right: -7px; /* Adjust based on border-radius */
+    top: 10px;
+}
+
+
+form {
+    display: flex;
+    margin-top: 0; /* Adjusted due to chat-messages margin-bottom */
+    gap: 10px;
+    align-items: flex-end; /* Align items to the bottom, useful for multi-line textarea */
+}
+
+textarea {
+    flex-grow: 1; /* Allow textarea to take available space */
+    height: 44px; /* Slightly taller initial height */
+    min-height: 44px; /* Minimum height */
+    max-height: 120px; /* Maximum height before scrollbar appears in textarea */
+    padding: 12px 15px; /* More padding */
+    border-radius: 22px; /* Pill shape */
+    border: 1px solid #c0c0c0; /* Softer border */
+    resize: none; /* Controlled by JS now */
+    font-size: 16px; /* Slightly larger font */
+    line-height: 1.5; /* Better line spacing */
+    transition: all 0.3s ease; /* Smooth transition for focus */
+    overflow-y: hidden; /* Hide scrollbar by default for auto-resize */
+}
+
+textarea:focus {
+    outline: none;
+    border-color: #a0a0a0; /* Darker border on focus */
+    box-shadow: 0 0 0 3px rgba(47, 72, 88, 0.2); /* Subtle blue glow */
+}
+
+button {
+    background-color: #2f4858;
+    color: white;
+    border: none;
+    padding: 12px 20px; /* More padding */
+    border-radius: 22px; /* Pill shape */
+    cursor: pointer;
+    font-size: 16px;
+    font-weight: 600;
+    transition: background-color 0.3s ease, transform 0.2s ease, box-shadow 0.3s ease;
+    flex-shrink: 0; /* Prevent button from shrinking */
+}
+
+button:hover {
+    background-color: #1a2b34;
+    transform: translateY(-1px); /* Slight lift */
+    box-shadow: 0 5px 15px rgba(0,0,0,0.2); /* More pronounced shadow */
+}
+
+button:active {
+    transform: translateY(0); /* Return to original position on click */
+    box-shadow: none;
+}
+
+/* Responsive Adjustments */
+@media (max-width: 768px) {
+    .chat-container {
+        width: 95%;
+    }
+    .chat-box {
+        padding: 15px;
+    }
+    .chat-box h2 {
+        font-size: 22px;
+    }
+    .message-left, .message-right {
+        max-width: 90%; /* Wider messages on smaller screens */
+        font-size: 14px;
+    }
+    textarea {
+        font-size: 15px;
+        height: 40px;
+        min-height: 40px;
+    }
+    button {
+        padding: 10px 16px;
+        font-size: 15px;
+    }
+}
+
+@media (max-width: 480px) {
+    body {
+        padding: 10px;
+    }
+    .chat-box {
+        border-radius: 10px;
+        box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+        padding: 10px;
+    }
+    .chat-messages {
+        padding: 10px;
+    }
+    .message-left, .message-right {
+        padding: 10px 15px;
+        border-radius: 15px;
+    }
+    form {
+        flex-direction: column; /* Stack input and button vertically */
+        gap: 8px;
+    }
+    textarea {
+        width: 100%; /* Full width when stacked */
+        max-height: 80px; /* Limit height more for small screens */
+    }
+    button {
+        width: 100%; /* Full width when stacked */
+        padding: 10px;
+    }
+    .back-btn {
+        margin-bottom: 15px;
+    }
+}
+</style>

@@ -1,0 +1,144 @@
+{% extends "base.html" %}
+
+{% block content %}
+<style>
+    body {
+        background: linear-gradient(to right, #fafafa, #a8e063);
+        font-family: 'Poppins', sans-serif;
+    }
+
+    .signup-container {
+        max-width: 450px;
+        margin: 60px auto;
+        padding: 40px 35px;
+        background: #ffffff;
+        border-radius: 15px;
+        box-shadow: 0 10px 35px rgba(0, 0, 0, 0.1);
+        animation: fadeIn 0.8s ease-in-out;
+    }
+
+    .signup-container h2 {
+        text-align: center;
+        margin-bottom: 30px;
+        color: #2c3e50;
+        font-weight: 600;
+        font-size: 28px;
+    }
+
+    .signup-form {
+        display: flex;
+        flex-direction: column;
+        gap: 18px;
+    }
+
+    label {
+        font-size: 14px;
+        font-weight: 500;
+        color: #333;
+        margin-bottom: 4px;
+    }
+
+    input[type="text"],
+    input[type="email"],
+    input[type="password"] {
+        padding: 12px;
+        border: 1px solid #ccc;
+        border-radius: 8px;
+        font-size: 15px;
+        transition: border-color 0.3s ease;
+        width: 100%;
+    }
+
+    input:focus {
+        outline: none;
+        border-color: #56ab2f;
+        box-shadow: 0 0 5px rgba(86, 171, 47, 0.3);
+    }
+
+    .signup-form button {
+        background-color: #56ab2f;
+        color: white;
+        padding: 12px;
+        font-size: 16px;
+        font-weight: 600;
+        border: none;
+        border-radius: 8px;
+        cursor: pointer;
+        transition: background-color 0.3s ease, transform 0.2s ease;
+    }
+
+    .signup-form button:hover {
+        background-color: #3b8d1e;
+        transform: translateY(-1px);
+    }
+
+    .signup-footer {
+        text-align: center;
+        margin-top: 20px;
+        font-size: 14px;
+        color: #555;
+    }
+
+    .signup-footer a {
+        color: #2e7d32;
+        font-weight: 500;
+        text-decoration: none;
+    }
+
+    .signup-footer a:hover {
+        text-decoration: underline;
+    }
+
+    @keyframes fadeIn {
+        from {
+            opacity: 0;
+            transform: translateY(20px);
+        }
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+</style>
+
+<div class="signup-container">
+    <h2>Create Your Account</h2>
+    <form method="POST" class="signup-form">
+        {% csrf_token %}
+
+        <!-- Username -->
+        <div>
+            <label for="id_username">Username</label>
+            {{ form.username }}
+            {% if form.username.errors %}
+                <div style="color: red;">{{ form.username.errors.0 }}</div>
+            {% endif %}
+        </div>
+
+        <!-- Password 1 -->
+        <div>
+            <label for="id_password1">Password</label>
+            {{ form.password1 }}
+            {% if form.password1.errors %}
+                <div style="color: red;">{{ form.password1.errors.0 }}</div>
+            {% endif %}
+        </div>
+
+        <!-- Password 2 -->
+        <div>
+            <label for="id_password2">Confirm Password</label>
+            {{ form.password2 }}
+            {% if form.password2.errors %}
+                <div style="color: red;">{{ form.password2.errors.0 }}</div>
+            {% endif %}
+        </div>
+
+        <!-- Submit -->
+        <button type="submit">Register</button>
+    </form>
+
+    <div class="signup-footer">
+        Already have an account? <a href="{% url 'login' %}">Login</a>
+    </div>
+</div>
+{% endblock %}

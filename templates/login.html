@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Login | ChatApp</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: linear-gradient(to right, #fafafa, #a8e063);
+            color: #000208;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+        }
+
+        .login-box {
+            background-color: #fff;
+            padding: 2rem 3rem;
+            border-radius: 8px;
+            box-shadow: 0 0 20px rgba(0,0,0,0.1);
+            width: 350px;
+        }
+
+        h2 {
+            margin-bottom: 1rem;
+            text-align: center;
+        }
+
+        input {
+            width: 100%;
+            padding: 0.6rem;
+            margin: 0.5rem 0;
+            border-radius: 4px;
+            border: 1px solid #ccc;
+        }
+
+        button {
+            width: 100%;
+            padding: 0.6rem;
+            background-color:#56ab2f;
+            color: #fff;
+            border: none;
+            margin-top: 1rem;
+            border-radius: 4px;
+            cursor: pointer;
+        }
+
+        .error {
+            color: red;
+            font-size: 0.9rem;
+            margin-top: 0.5rem;
+        }
+
+        .msg {
+            color: green;
+        }
+
+        .links-container {
+            margin-top: 15px;
+            text-align: center;
+        }
+
+        .links-container p {
+            margin: 8px 0;
+            color: #333;
+        }
+
+        .links-container a {
+            color: #56ab2f;
+            text-decoration: none;
+            font-weight: 500;
+        }
+
+        .links-container a:hover {
+            text-decoration: underline;
+        }
+
+        .admin-link {
+            font-size: 0.9rem;
+            color: #666;
+            border-top: 1px solid #eee;
+            padding-top: 10px;
+            margin-top: 10px;
+        }
+
+        .admin-link a {
+            color: #2c5aa0;
+            font-weight: normal;
+        }
+    </style>
+</head>
+<body>
+    <div class="login-box">
+        <h2>Login</h2>
+        {% if messages %}
+            {% for message in messages %}
+                <p class="{% if message.tags %}{{ message.tags }}{% endif %}">{{ message }}</p>
+            {% endfor %}
+        {% endif %}
+        <form method="POST">
+            {% csrf_token %}
+            <input type="text" name="username" placeholder="Username" required>
+            <input type="password" name="password" placeholder="Password" required>
+            <button type="submit">Login</button>
+        </form>
+        
+        <div class="links-container">
+            <p>Don't have an account? <a href="{% url 'signup' %}">Sign up</a></p>
+            <p class="admin-link">
+                <a href="{% url 'admin-login' %}">Admin Login</a>
+            </p>
+        </div>
+    </div>
+</body>
+</html>
